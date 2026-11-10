@@ -21,7 +21,7 @@
 Name: systemd
 Url: https://systemd.io
 Version: 252
-Release: 52%{?dist}.2
+Release: 52.1%{?dist}.2
 # For a breakdown of the licensing, see README
 License: LGPLv2+ and MIT and GPLv2+
 Summary: System and Service Manager
@@ -1214,6 +1214,14 @@ Patch1128: 1128-sd-bus-bus-track-use-install_callback-in-sd_bus_trac.patch
 Patch2000: 9999_Rocky_cgroup.patch
 Patch2001: 0002-timer-introduce-DeferReactivation-setting.patch
 Patch2002: 0003-test-several-cleanups-for-DeferReactivation.patch
+# CVE-2025-4598 - adapted from github.com: https://github.com/systemd/systemd-stable/commit/19b228662e0fcc6596c0395a0af8486a4b3f1627.patch (relative to the source it omits 35 changed lines)
+Patch2003: systemd-252-CVE-2025-4598-1-restore-compatibility-with-older-patterns.patch
+# CVE-2025-4598 - adapted from github.com: https://github.com/systemd/systemd-stable/commit/19b228662e0fcc6596c0395a0af8486a4b3f1627.patch (relative to the source it omits 36 changed lines)
+Patch2004: systemd-252-CVE-2025-4598-2-get-rid-of-META-MANDATORY-MAX.patch
+# CVE-2025-4598 - adapted from github.com: https://github.com/systemd/systemd-stable/commit/19b228662e0fcc6596c0395a0af8486a4b3f1627.patch (relative to the source it omits `+ <xi:include href="version-info.xml" xpointer="v258"/>`)
+Patch2005: systemd-252-CVE-2025-4598-3-use-d-in-kernel-core-pattern.patch
+# CVE-2026-29111 - adapted from github.com: https://github.com/systemd/systemd/commit/efa6ba2ab625aaa160ac435a09e6482fc63bdbe8.patch (relative to the source it omits 4 changed lines)
+Patch2006: systemd-252-CVE-2026-29111.patch
 
 # Downstream-only patches (9000–9999)
 
@@ -2091,6 +2099,12 @@ systemd-hwdb update &>/dev/null || :
 %{_prefix}/lib/dracut/modules.d/70rhel-net-naming-sysattrs/*
 
 %changelog
+* Tue Nov 10 2026 pmp <packager@ciq.com> - 252-52.1.2
+- Fix CVE-2025-4598
+- Fix CVE-2025-4598
+- Fix CVE-2025-4598
+- Fix CVE-2026-29111
+
 * Tue Mar 03 2026 Jeff Uphoff <juphoff@ciq.com> - 252-52.2
 - Increment release for multilib i686 rebuild
 
