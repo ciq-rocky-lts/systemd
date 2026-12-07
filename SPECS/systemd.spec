@@ -21,7 +21,7 @@
 Name: systemd
 Url: https://systemd.io
 Version: 252
-Release: 14%{?dist}.3.0.3
+Release: 14.1%{?dist}.3.0.3
 # For a breakdown of the licensing, see README
 License: LGPLv2+ and MIT and GPLv2+
 Summary: System and Service Manager
@@ -339,6 +339,8 @@ Patch0505: 0505-test-test-macro-add-tests-for-FOREACH_VA_ARGS.patch
 Patch10001: CVE-2025-4598-0001-basic-parse-util-add-helper-to-parse-bounded-unsigne.patch
 Patch10002: CVE-2025-4598-0002-coredump-get-rid-of-_META_MANDATORY_MAX.patch
 Patch10003: CVE-2025-4598-0003-coredump-use-d-in-kernel-core-pattern.patch
+# CVE-2026-29111 - adapted from github.com: https://github.com/systemd/systemd/commit/efa6ba2ab625aaa160ac435a09e6482fc63bdbe8.patch (relative to the source it omits 4 changed lines)
+Patch10004: systemd-252-CVE-2026-29111.patch
 
 %ifarch %{ix86} x86_64 aarch64
 %global have_gnu_efi 1
@@ -1158,6 +1160,9 @@ getent passwd systemd-oom &>/dev/null || useradd -r -l -g systemd-oom -d / -s /s
 %files standalone-sysusers -f .file-list-standalone-sysusers
 
 %changelog
+* Sun Dec 06 2026 pmp <packager@ciq.com> - 252-14.1.3.0.3
+- Fix CVE-2026-29111
+
 * Sat Aug 16 2025 Jeff Uphoff <juphoff@ciq.com> - 252-14.3.0.3
 - Add rocky-test-cgroup patch
 
