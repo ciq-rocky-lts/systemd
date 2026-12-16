@@ -48,7 +48,7 @@ Url:            https://systemd.io
 # Allow users to specify the version and release when building the rpm by 
 # setting the %%version_override and %%release_override macros.
 Version:        %{?version_override}%{!?version_override:257}
-Release:        23.1%{?dist}.2.rocky.0.1
+Release:        23.2%{?dist}.2.rocky.0.1
 
 %global stable %(c="%version"; [ "$c" = "${c#*.*}" ]; echo $?)
 
@@ -738,10 +738,15 @@ Patch0625: 0625-udev-fix-review-mixup.patch
 Patch0626: 0626-udev-scsi-id-check-for-invalid-chars-in-various-fiel.patch
 Patch0627: 0627-udev-builtin-net-id-print-cescaped-bad-attributes.patch
 
-# CIQ: upstream PR #36719 (v257.5), SECO-799
+# CIQ: upstream PR #36719 (v257.5)
 Patch1001: 1001-manager-explicitly-create-our-private-runtime-directo.patch
 Patch1002: 1002-analyze-don-t-connect-to-bus-from-analyze-test-run.patch
 Patch1003: 1003-pid1-don-t-connect-to-oomd-in-test-runs.patch
+
+# CIQ: CVE-2026-15059, upstream a8feb2f2 (v258-stable)
+Patch1004: 1004-oomd-reject-invalid-arguments-early.patch
+# CIQ: CVE-2026-4105, upstream 6941d92d (v257-stable)
+Patch1005: 1005-machined-reject-invalid-class-types-when-registering.patch
 
 # Downstream-only patches (9000–9999)
 %endif
@@ -1013,7 +1018,9 @@ Provides:       udev = %{version}
 Provides:       udev%{_isa} = %{version}
 Obsoletes:      udev < 183
 Requires:       (grubby > 8.40-72 if grubby)
-Requires:       (sdubby > 1.0-3 if sdubby)
+# CIQ: dropped "Requires: (sdubby > 1.0-3 if sdubby)". sdubby is not shipped in
+# LTS 10.2 (EPEL only), and dnf4 repoclosure reports this conditional dependency
+# as unresolved when nothing provides sdubby.
 
 # Libkmod is used to load modules. Assume that if we need udevd, we certainly
 # want to load modules, so make this into a hard dependency here.
@@ -1693,6 +1700,13 @@ rm -f .file-list-*
 rm -f %{name}.lang
 
 %changelog
+* Wed Dec 16 2026 Jeff Uphoff <juphoff@ciq.com> - 257-23.2.2.rocky.0.1
+- oomd: reject non-normalized cgroup paths before the owner check (CVE-2026-15059)
+- machined: reject machine classes other than container and vm when
+  registering (CVE-2026-4105)
+- systemd-udev: drop the conditional sdubby requirement; sdubby is not
+  shipped in LTS 10.2
+
 * Tue Dec 15 2026 Jeff Uphoff <juphoff@ciq.com> - 257-23.1.2.rocky.0.1
 - Stop systemd-analyze verify from replacing the running user manager's
   private bus socket (upstream PR #36719)
