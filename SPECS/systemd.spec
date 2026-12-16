@@ -21,7 +21,7 @@
 Name: systemd
 Url: https://systemd.io
 Version: 252
-Release: 14.1%{?dist}.3.0.3
+Release: 14.2%{?dist}.3.0.3
 # For a breakdown of the licensing, see README
 License: LGPLv2+ and MIT and GPLv2+
 Summary: System and Service Manager
@@ -341,6 +341,10 @@ Patch10002: CVE-2025-4598-0002-coredump-get-rid-of-_META_MANDATORY_MAX.patch
 Patch10003: CVE-2025-4598-0003-coredump-use-d-in-kernel-core-pattern.patch
 # CVE-2026-29111 - adapted from github.com: https://github.com/systemd/systemd/commit/efa6ba2ab625aaa160ac435a09e6482fc63bdbe8.patch (relative to the source it omits 4 changed lines)
 Patch10004: systemd-252-CVE-2026-29111.patch
+# CVE-2026-15059 - upstream https://github.com/systemd/systemd/commit/a8feb2f23565d39df5c90a753c851c1934a53117 (v258-stable)
+Patch10005: systemd-252-CVE-2026-15059.patch
+# CVE-2023-7008 - upstream https://github.com/systemd/systemd/commit/3b4cc1437b51fcc0b08da8cc3f5d1175eed25eb1
+Patch10006: systemd-252-CVE-2023-7008.patch
 
 %ifarch %{ix86} x86_64 aarch64
 %global have_gnu_efi 1
@@ -1160,6 +1164,10 @@ getent passwd systemd-oom &>/dev/null || useradd -r -l -g systemd-oom -d / -s /s
 %files standalone-sysusers -f .file-list-standalone-sysusers
 
 %changelog
+* Wed Dec 16 2026 Jeff Uphoff <juphoff@ciq.com> - 252-14.2.3.0.3
+- oomd: reject non-normalized cgroup paths before the owner check (CVE-2026-15059)
+- resolved: check the authenticated flag of the SOA transaction (CVE-2023-7008)
+
 * Sun Dec 06 2026 pmp <packager@ciq.com> - 252-14.1.3.0.3
 - Fix CVE-2026-29111
 
