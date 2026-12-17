@@ -1,0 +1,30 @@
+From d77df9f86dbfce2d39aa7cf04e68cd481aa643f3 Mon Sep 17 00:00:00 2001
+From: Release Engineering <releng@rockylinux.org>
+Date: Mon, 27 Apr 2026 00:00:00 +0000
+Subject: [PATCH] test: drop test-fs-util from the meson test list
+
+test_touch_file() aborts on the Rocky koji builders because the build
+user cannot chown to the uid/gid the test picks. Skip the whole
+test-fs-util binary so the rest of the test suite still runs.
+---
+ src/test/meson.build | 4 ----
+ 1 file changed, 4 deletions(-)
+
+diff --git a/src/test/meson.build b/src/test/meson.build
+index 7da7e3a..7661438 100644
+--- a/src/test/meson.build
++++ b/src/test/meson.build
+@@ -216,10 +216,6 @@ tests += [
+          [],
+          []],
+ 
+-        [['src/test/test-fs-util.c'],
+-         [],
+-         []],
+-
+         [['src/test/test-proc-cmdline.c'],
+          [],
+          []],
+-- 
+2.53.0
+

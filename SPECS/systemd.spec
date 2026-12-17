@@ -13,7 +13,7 @@
 Name:                 systemd
 Url:                  http://www.freedesktop.org/wiki/Software/systemd
 Version:              239
-Release:              74%{?dist}.3
+Release:              74.1%{?dist}.3
 # For a breakdown of the licensing, see README
 License:              LGPLv2+ and MIT and GPLv2+
 Summary:              System and Service Manager
@@ -963,6 +963,16 @@ Patch0911:            0911-ci-first-part-of-the-source-git-automation-commit-li.
 Patch0912:            0912-login-add-a-missing-error-check-for-session_set_lead.patch
 Patch0913:            0913-logind-reset-session-leader-if-we-know-for-a-fact-th.patch
 
+# CIQ patches
+# CVE-2026-29111 - Red Hat RHEL 8.10 backport (239-82.16, 1070-core-validate-input-cgroup-path-more-prudently.patch)
+# of upstream https://github.com/systemd/systemd/commit/efa6ba2ab625aaa160ac435a09e6482fc63bdbe8
+Patch10001:           systemd-239-CVE-2026-29111.patch
+# CVE-2023-7008 - Red Hat RHEL 8.10 backport (0989-resolved-actually-check-authenticated-flag-of-SOA-tr.patch)
+# of upstream https://github.com/systemd/systemd/commit/3b4cc1437b51fcc0b08da8cc3f5d1175eed25eb1
+Patch10002:           systemd-239-CVE-2023-7008.patch
+# Rocky 8.10 (239-82): test_touch_file() aborts when the build user cannot chown; skip test-fs-util
+Patch10003:           9000-test-fs-util-disable-failing-test-on-Rocky-build-env.patch
+
 %ifarch %{ix86} x86_64 aarch64
 %global have_gnu_efi 1
 %endif
@@ -1592,6 +1602,11 @@ fi
 %files tests -f .file-list-tests
 
 %changelog
+* Thu Dec 17 2026 Jeff Uphoff <juphoff@ciq.com> - 239-74.1.3
+- core: validate input cgroup path more prudently (CVE-2026-29111)
+- resolved: check the authenticated flag of the SOA transaction (CVE-2023-7008)
+- test: skip test-fs-util, which aborts in the build environment (from Rocky 8.10)
+
 * Tue Aug 08 2023 Release Engineering <releng@rockylinux.org> - 239-74
 - Remove support URL patch
 
