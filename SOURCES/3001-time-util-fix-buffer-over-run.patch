@@ -1,0 +1,51 @@
+From 39f560e9acc2e7181af34ab407bbc55eee15fd4a Mon Sep 17 00:00:00 2001
+From: Yu Watanabe <watanabe.yu+github@gmail.com>
+Date: Thu, 7 Jul 2022 18:27:02 +0900
+Subject: [PATCH 3001/3003] time-util: fix buffer-over-run
+
+Fixes #23928.
+
+(cherry picked from commit 9102c625a673a3246d7e73d8737f3494446bad4e)
+
+[CIQ: backported to systemd 219 for CVE-2022-3821. format_timespan()
+lives in src/shared/time-util.c and its test in src/test/test-time.c
+in this version. The test's declaration is wrapped in a block.]
+---
+ src/shared/time-util.c | 2 +-
+ src/test/test-time.c   | 7 +++++++
+ 2 files changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/src/shared/time-util.c b/src/shared/time-util.c
+index c001f52..7cdf01d 100644
+--- a/src/shared/time-util.c
++++ b/src/shared/time-util.c
+@@ -370,7 +370,7 @@ char *format_timespan(char *buf, size_t l, usec_t t, usec_t accuracy) {
+                         t = b;
+                 }
+ 
+-                n = MIN((size_t) k, l);
++                n = MIN((size_t) k, l-1);
+ 
+                 l -= n;
+                 p += n;
+diff --git a/src/test/test-time.c b/src/test/test-time.c
+index 820e4aa..59b08b6 100644
+--- a/src/test/test-time.c
++++ b/src/test/test-time.c
+@@ -160,6 +160,13 @@ static void test_format_timespan(usec_t accuracy) {
+         test_format_timespan_one(500 * USEC_PER_MSEC, accuracy);
+         test_format_timespan_one(9*USEC_PER_YEAR/5 - 23, accuracy);
+         test_format_timespan_one(USEC_INFINITY, accuracy);
++
++        /* See issue #23928. */
++        {
++                _cleanup_free_ char *buf;
++                assert_se(buf = new(char, 5));
++                assert_se(buf == format_timespan(buf, 5, 100005, 1000));
++        }
+ }
+ 
+ static void test_timezone_is_valid(void) {
+-- 
+2.52.0
+

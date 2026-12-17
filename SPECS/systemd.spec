@@ -7,7 +7,7 @@
 Name:           systemd
 Url:            http://www.freedesktop.org/wiki/Software/systemd
 Version:        219
-Release:        78.1%{?dist}.9
+Release:        78.2%{?dist}.9
 # For a breakdown of the licensing, see README
 License:        LGPLv2+ and MIT and GPLv2+
 Summary:        A System and Service Manager
@@ -899,6 +899,15 @@ Patch2020: 2020-pager-set-LESSSECURE-whenver-we-invoke-a-pager.patch
 Patch2021: 2021-pager-make-pager-secure-when-under-euid-is-changed-o.patch
 
 Patch9999: 9999-Update-kernel-install-script-by-backporting-fedora-p.patch
+
+# CIQ patches
+# CVE-2022-3821 - upstream https://github.com/systemd/systemd/commit/9102c625a673a3246d7e73d8737f3494446bad4e
+Patch3001: 3001-time-util-fix-buffer-over-run.patch
+# CVE-2020-13529 - upstream https://github.com/systemd/systemd/commit/38e980a6a5a3442c2f48b1f827284388096d8ca5
+Patch3002: 3002-sd-dhcp-client-tentatively-ignore-FORCERENEW-command.patch
+# CVE-2019-3842 - upstream https://github.com/systemd/systemd/commit/83d4ab55336ff8a0643c6aa627b31e351a24040a
+# (via the RHEL 8 backport 0563-pam-systemd-use-secure_getenv-rather-than-getenv.patch)
+Patch3003: 3003-pam-systemd-use-secure_getenv-rather-than-getenv.patch
 
 %global num_patches %{lua: c=0; for i,p in ipairs(patches) do c=c+1; end; print(c);}
 
@@ -1876,6 +1885,11 @@ fi
 %{_mandir}/man8/systemd-resolved.*
 
 %changelog
+* Thu Dec 17 2026 Jeff Uphoff <juphoff@ciq.com> - 219-78.2.9
+- time-util: fix buffer over-run in format_timespan() (CVE-2022-3821)
+- sd-dhcp-client: ignore unauthenticated FORCERENEW messages (CVE-2020-13529)
+- pam-systemd: use secure_getenv() rather than getenv() (CVE-2019-3842)
+
 * Wed Oct 30 2024 Matt Hink <mhink@ciq.com> - 219-78.1.9
 - CVE-2023-26604 patches
 
