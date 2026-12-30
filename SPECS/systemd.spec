@@ -21,7 +21,7 @@
 Name: systemd
 Url: https://systemd.io
 Version: 252
-Release: 52.2%{?dist}.2
+Release: 52.3%{?dist}.2
 # For a breakdown of the licensing, see README
 License: LGPLv2+ and MIT and GPLv2+
 Summary: System and Service Manager
@@ -1224,6 +1224,10 @@ Patch2005: systemd-252-CVE-2025-4598-3-use-d-in-kernel-core-pattern.patch
 Patch2006: systemd-252-CVE-2026-29111.patch
 # CVE-2026-15059 - upstream https://github.com/systemd/systemd/commit/a8feb2f23565d39df5c90a753c851c1934a53117 (v258-stable)
 Patch2007: systemd-252-CVE-2026-15059.patch
+# Bugfix upstream 1923e213165d1510b553473b1a14c33cb5124bcb (v256) (TPM2 retry logic)
+Patch2008: systemd-252-tpm2-1-recreate-encryption-session-on-unseal-retry.patch
+# Bugfix upstream e61032bf47e6a7e572643a0060c6dd610635c854 (v258) (TPM2 PolicyPCR logic)
+Patch2009: systemd-252-tpm2-2-retry-unseal-after-PolicyPCR-PCR_CHANGED.patch
 
 # Downstream-only patches (9000–9999)
 
@@ -2101,6 +2105,11 @@ systemd-hwdb update &>/dev/null || :
 %{_prefix}/lib/dracut/modules.d/70rhel-net-naming-sysattrs/*
 
 %changelog
+* Tue Dec 29 2026 Skip Grube <sgrube@ciq.com> - 252-52.3.2
+- Bugfix patches for TPM2 + PCR verification, improving retry logic
+- tpm2: recreate encryption session on each unseal retry
+- tpm2: also retry unsealing when PolicyPCR returns TPM2_RC_PCR_CHANGED
+
 * Wed Dec 16 2026 Jeff Uphoff <juphoff@ciq.com> - 252-52.2.2
 - oomd: reject non-normalized cgroup paths before the owner check (CVE-2026-15059)
 
